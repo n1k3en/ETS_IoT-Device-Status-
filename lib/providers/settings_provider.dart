@@ -66,4 +66,11 @@ class SettingsProvider extends ChangeNotifier {
     _isDarkMode = false;
     notifyListeners();
   }
+
+  Future<void> logout() async {
+    await _cacheService.logout();
+    _username = 'User';
+    _isDarkMode = false;
+    notifyListeners();
+  }
 }

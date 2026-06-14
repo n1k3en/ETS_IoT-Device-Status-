@@ -79,12 +79,28 @@ class CacheService {
     return _prefs.getString(CacheKeys.lastRefreshSource) ?? AppStrings.noData;
   }
 
+  // ─── Login Status ─────────────────────────────────────────────
+
+  Future<void> saveLoginStatus(bool isLoggedIn) async {
+    await _prefs.setBool(CacheKeys.isLoggedIn, isLoggedIn);
+  }
+
+  bool getLoginStatus() {
+    return _prefs.getBool(CacheKeys.isLoggedIn) ?? false;
+  }
+
   // ─── Clear ────────────────────────────────────────────────────
 
   Future<void> clearCache() async {
     await _prefs.remove(CacheKeys.cachedDevices);
     await _prefs.remove(CacheKeys.lastRefreshTime);
     await _prefs.remove(CacheKeys.lastRefreshSource);
+  }
+
+  Future<void> logout() async {
+    await saveLoginStatus(false);
+    await clearCache();
+    await _prefs.remove(CacheKeys.username);
   }
 
   Future<void> clearAll() async {
