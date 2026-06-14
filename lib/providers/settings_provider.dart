@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/cache_service.dart';
+import '../utils/constants.dart';
 
 class SettingsProvider extends ChangeNotifier {
   final CacheService _cacheService;
@@ -8,7 +9,7 @@ class SettingsProvider extends ChangeNotifier {
   late bool _isDarkMode;
 
   SettingsProvider({required CacheService cacheService})
-      : _cacheService = cacheService {
+    : _cacheService = cacheService {
     _username = _cacheService.getUsername();
     _isDarkMode = _cacheService.getThemeMode();
   }
@@ -55,6 +56,19 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Expose cached devices count for UI
+  int get cachedCount => _cacheService.getCachedDevices().length;
+
+  // Expose login status
+  bool get isLoggedIn => _cacheService.getLoginStatus();
+
+  /// Clear local login status and reset basic user state
+  Future<void> logout() async {
+    await _cacheService.saveLoginStatus(false);
+    _username = AppStrings.defaultUsername;
+    notifyListeners();
+  }
+
   Future<void> clearCache() async {
     await _cacheService.clearCache();
     notifyListeners();
@@ -62,13 +76,6 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> clearAll() async {
     await _cacheService.clearAll();
-    _username = 'User';
-    _isDarkMode = false;
-    notifyListeners();
-  }
-
-  Future<void> logout() async {
-    await _cacheService.logout();
     _username = 'User';
     _isDarkMode = false;
     notifyListeners();

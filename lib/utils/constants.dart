@@ -8,9 +8,9 @@ class CacheKeys {
   static const String cachedDevices = 'cached_devices';
   static const String username = 'username';
   static const String isDarkMode = 'is_dark_mode';
-  static const String isLoggedIn = 'is_logged_in';
   static const String lastRefreshTime = 'last_refresh_time';
   static const String lastRefreshSource = 'last_refresh_source';
+  static const String isLoggedIn = 'is_logged_in';
 }
 
 class AppStrings {

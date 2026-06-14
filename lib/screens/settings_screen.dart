@@ -11,6 +11,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settingsProvider = context.watch<SettingsProvider>();
+    final deviceProvider = context.watch<DeviceProvider>();
     final isDark = settingsProvider.isDarkMode;
 
     return Scaffold(
@@ -37,7 +38,7 @@ class SettingsScreen extends StatelessWidget {
           // ─── Data Management ─────────────────────────────────
           _buildSectionTitle(context, 'Data Management'),
           const SizedBox(height: 8),
-          _buildDataCard(context, settingsProvider, isDark),
+          _buildDataCard(context, settingsProvider, deviceProvider, isDark),
 
           const SizedBox(height: 24),
 
@@ -46,86 +47,38 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           _buildAboutCard(context, settingsProvider, isDark),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
-          // ─── Logout Button ────────────────────────────────────
-          _buildLogoutButton(context, settingsProvider, isDark),
+          // Logout Button
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: ElevatedButton.icon(
+              onPressed: () async {
+                await settingsProvider.logout();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text('Logged out (local status cleared)'),
+                    backgroundColor: AppColors.primary,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              icon: const Icon(Icons.logout_outlined),
+              label: const Text('Logout'),
+            ),
+          ),
 
           const SizedBox(height: 32),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLogoutButton(
-      BuildContext context, SettingsProvider provider, bool isDark) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: () => _showLogoutConfirmDialog(context, provider),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.logout, size: 20),
-            SizedBox(width: 8),
-            Text(
-              'Logout',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showLogoutConfirmDialog(
-      BuildContext context, SettingsProvider provider) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text(
-          'Are you sure you want to logout? All local settings will be reset.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              await provider.logout();
-              if (ctx.mounted) {
-                Navigator.pop(ctx);
-              }
-              if (context.mounted) {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                  '/',
-                  (route) => false,
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Logout'),
-          ),
-        ],
-      ),
-    );
-  }
         ],
       ),
     );
@@ -297,8 +250,8 @@ class SettingsScreen extends StatelessWidget {
 
   // ─── Data Card ─────────────────────────────────────────────
 
-  Widget _buildDataCard(
-      BuildContext context, SettingsProvider provider, bool isDark) {
+    Widget _buildDataCard(BuildContext context, SettingsProvider provider,
+      DeviceProvider deviceProvider, bool isDark) {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.cardDark : Colors.white,
@@ -334,6 +287,55 @@ class SettingsScreen extends StatelessWidget {
             ),
             subtitle: Text(
               '${provider.lastRefreshSource} • ${provider.lastRefreshTimeFormatted}',
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? AppColors.textSecondary : AppColors.textMuted,
+              ),
+            ),
+          ),
+          Divider(
+            height: 1,
+            color: isDark ? AppColors.divider : AppColors.dividerLight,
+          ),
+          // Labels for Online / Cached data
+          ListTile(
+            leading: Icon(
+              Icons.cloud,
+              color: AppColors.primary,
+            ),
+            title: Text(
+              AppStrings.onlineData,
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                color: isDark ? AppColors.textPrimary : AppColors.textDark,
+              ),
+            ),
+            subtitle: Text(
+              '${deviceProvider.onlineCount} devices online',
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? AppColors.textSecondary : AppColors.textMuted,
+              ),
+            ),
+          ),
+          Divider(
+            height: 1,
+            color: isDark ? AppColors.divider : AppColors.dividerLight,
+          ),
+          ListTile(
+            leading: Icon(
+              Icons.storage,
+              color: AppColors.accent,
+            ),
+            title: Text(
+              AppStrings.cachedData,
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                color: isDark ? AppColors.textPrimary : AppColors.textDark,
+              ),
+            ),
+            subtitle: Text(
+              '${provider.cachedCount} cached devices',
               style: TextStyle(
                 fontSize: 12,
                 color: isDark ? AppColors.textSecondary : AppColors.textMuted,
